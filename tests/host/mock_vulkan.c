@@ -14,6 +14,9 @@
 
 /* observable state, read by the harness through dlsym on this library */
 EXPORT unsigned mock_format_queries, mock_images_live, mock_memories_live, mock_create_image_fail;
+/* what the driver says an NV12 image imported with minigbm's layout needs (nv12_import_size) */
+EXPORT uint64_t mock_nv12_import_size;
+#define NV12_PROBE_IMAGE ((VkImage)(uintptr_t)0x8000)
 EXPORT uint64_t mock_last_modifiers[16];
 EXPORT unsigned mock_last_modifier_count;
 EXPORT uint32_t mock_last_memory_type;
@@ -110,6 +113,11 @@ CreateImage(VkDevice dev, const VkImageCreateInfo *info, const VkAllocationCallb
    if (mock_create_image_fail)
       return VK_ERROR_OUT_OF_DEVICE_MEMORY;
    const VkImageDrmFormatModifierListCreateInfoEXT *mods = info->pNext;
+   if (mods && mods->sType == VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT) {
+      mock_images_live++;
+      *out = NV12_PROBE_IMAGE;
+      return VK_SUCCESS;
+   }
    if (!mods || mods->sType != VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_LIST_CREATE_INFO_EXT)
       abort();
    mock_last_modifier_count = mods->drmFormatModifierCount;
@@ -129,8 +137,8 @@ DestroyImage(VkDevice dev, VkImage img, const VkAllocationCallbacks *a)
 static VKAPI_ATTR void VKAPI_CALL
 GetImageMemoryRequirements(VkDevice dev, VkImage img, VkMemoryRequirements *r)
 {
-   (void)dev; (void)img;
-   r->size = 1 << 20;
+   (void)dev;
+   r->size = img == NV12_PROBE_IMAGE ? mock_nv12_import_size : 1 << 20;
    r->alignment = 4096;
    r->memoryTypeBits = 0x7;
 }

@@ -153,6 +153,13 @@ main(void)
    unsigned *nmods = dlsym(lib, "mock_last_modifier_count");
    uint32_t *memtype = dlsym(lib, "mock_last_memory_type");
 
+   /* NV12: the buffer grows to what the driver needs to import it; stride and plane offsets stay minigbm's */
+   uint64_t *nv12_need = dlsym(lib, "mock_nv12_import_size");
+   *nv12_need = 589824;
+   cpu_case(640, 480, NV12, 768, 589824);
+   *nv12_need = 0;
+   cpu_case(640, 480, NV12, 768, 552960);
+
    /* only single-plane, renderable+samplable, non-LINEAR modifiers are offered */
    CHECK(*nmods == 2 && mods[0] == 0x0300000000606010ull && mods[1] == 0x0300000000606014ull,
          "modifier candidates: %u", *nmods);
