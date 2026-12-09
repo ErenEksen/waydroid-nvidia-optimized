@@ -1,5 +1,12 @@
 # Waydroid NVIDIA Optimized
 
+> [!WARNING]
+> **This fork is deprecated and no longer maintained.**
+> Every optimization here targets the **Venus** path. Upstream
+> [Shiro836/waydroid-nvidia](https://github.com/Shiro836/waydroid-nvidia) has since moved away from Venus: its default
+> mode is now `nvidia-prolapse`, its own native Android driver, and Venus is kept only as the slowest fallback. That
+> leaves this fork without a purpose. **Use upstream instead.**
+
 A self-contained, performance-focused fork of [Shiro836/waydroid-nvidia](https://github.com/Shiro836/waydroid-nvidia):
 GPU-accelerated [Waydroid](https://waydro.id) on NVIDIA cards. Up to date with upstream **v0.2.0**
 ([what came in, and this update's changes](release-notes/perf-v2.md)).
